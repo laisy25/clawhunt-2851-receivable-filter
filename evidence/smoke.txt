@@ -1,0 +1,612 @@
+# S2-CRM-032 运行态冒烟证据（真实 uvicorn + 真实 PostgreSQL 16.9）
+# 生成时间(UTC): 2026-12-05T17:47:44+00:00
+# 服务: http://127.0.0.1:8011  数据库: 见 README；CRM_PAYMENT_TODAY=2026-04-30
+# 全部数据虚构，不含真实企业或个人信息
+
+== 默认列表（第一页） ==
+GET /api/crm/payment-plans
+HTTP 200
+{
+  "items": [
+    {
+      "id": "74a85d1c-c0f0-4604-9547-ec94c1fa2eb2",
+      "contract_id": "a38648b7-0d18-4225-bd0b-9fb403125d56",
+      "contract_no": "HT-2025-0123",
+      "company_id": "8ee555bb-699f-4f31-9d4d-f7beee09b4e1",
+      "company_name": "挚友文化传播（上海）有限公司",
+      "installment_no": 3,
+      "due_date": "2026-01-15",
+      "amount_due_fen": 450000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 450000,
+      "overdue_days": 0,
+      "status": "waived",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 1,
+      "due_date": "2026-01-31",
+      "amount_due_fen": 2400000,
+      "amount_received_fen": 800000,
+      "outstanding_fen": 1600000,
+      "overdue_days": 89,
+      "status": "partially_received",
+      "invoice_status": "invoicing",
+      "invoice_no": "FP-2026-01-0001"
+    },
+    {
+      "id": "d077341f-0e1f-4dab-be3f-fd71e278572a",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 1,
+      "due_date": "2026-02-01",
+      "amount_due_fen": 1200000,
+      "amount_received_fen": 1200000,
+      "outstanding_fen": 0,
+      "overdue_days": 0,
+      "status": "received",
+      "invoice_status": "invoiced",
+      "invoice_no": "FP-2026-02-0001"
+    },
+    {
+      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 2,
+      "due_date": "2026-02-28",
+      "amount_due_fen": 1800000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 1800000,
+      "overdue_days": 61,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "224c4181-1979-4712-afc5-693392b202b3",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f
+
+== 验收 1：due_month=2026-02 ==
+GET /api/crm/payment-plans?due_month=2026-02
+HTTP 200
+{
+  "items": [
+    {
+      "id": "d077341f-0e1f-4dab-be3f-fd71e278572a",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 1,
+      "due_date": "2026-02-01",
+      "amount_due_fen": 1200000,
+      "amount_received_fen": 1200000,
+      "outstanding_fen": 0,
+      "overdue_days": 0,
+      "status": "received",
+      "invoice_status": "invoiced",
+      "invoice_no": "FP-2026-02-0001"
+    },
+    {
+      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 2,
+      "due_date": "2026-02-28",
+      "amount_due_fen": 1800000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 1800000,
+      "overdue_days": 61,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 2,
+  "summary": {
+    "amount_due_total_fen": 3000000,
+    "amount_received_total_fen": 1200000,
+    "outstanding_total_fen": 1800000,
+    "by_status": {
+      "pending": 1,
+      "received": 1
+    },
+    "by_invoice_status": {
+      "invoiced": 1,
+      "not_invoiced": 1
+    }
+  },
+  "applied_filters": {
+    "status": [],
+    "invoice_status": [],
+    "company_id": null,
+    "contract_id": null,
+    "due_from": null,
+    "due_to": null,
+    "due_month": "2026-02",
+    "overdue_days_min": null,
+    "outstanding_only": false,
+    "amount_min_fen": null,
+    "amount_max_fen": null,
+    "q": null,
+    "sort": "due_date",
+    "today": "2026-04-30",
+    "site_id": null
+  }
+}
+
+== 验收 3：overdue_days_min=30（今天=2026-04-30） ==
+GET /api/crm/payment-plans?overdue_days_min=30
+HTTP 200
+{
+  "items": [
+    {
+      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 1,
+      "due_date": "2026-01-31",
+      "amount_due_fen": 2400000,
+      "amount_received_fen": 800000,
+      "outstanding_fen": 1600000,
+      "overdue_days": 89,
+      "status": "partially_received",
+      "invoice_status": "invoicing",
+      "invoice_no": "FP-2026-01-0001"
+    },
+    {
+      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 2,
+      "due_date": "2026-02-28",
+      "amount_due_fen": 1800000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 1800000,
+      "overdue_days": 61,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "224c4181-1979-4712-afc5-693392b202b3",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 2,
+      "due_date": "2026-03-01",
+      "amount_due_fen": 3000000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 3000000,
+      "overdue_days": 60,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "74dd666c-3416-4bdf-a148-6887062184ef",
+      "contract_id": "a38648b7-0d18-4225-bd0b-9fb403125d56",
+      "contract_no": "HT-2025-0123",
+      "company_id": "8ee555bb-699f-4f31-9d4d-f7beee09b4e1",
+      "company_name": "挚友文化传播（上海）有限公司",
+      "installment_no": 4,
+      "due_date": "2026-03-31",
+      "amount_due_fen": 600000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 600000,
+      "overdue_days": 30,
+      "status": "overdue",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 4,
+  "summary": {
+    "amount_due_total_fen": 7800000,
+    "amount_received_total_fen": 800000,
+    "outstanding_total_fen": 7000000,
+    "by_status": {
+      "over
+
+== 筛选：开票状态 + 只应收未收 ==
+GET /api/crm/payment-plans?invoice_status=invoicing%2Cnot_invoiced&outstanding_only=true
+HTTP 200
+{
+  "items": [
+    {
+      "id": "74a85d1c-c0f0-4604-9547-ec94c1fa2eb2",
+      "contract_id": "a38648b7-0d18-4225-bd0b-9fb403125d56",
+      "contract_no": "HT-2025-0123",
+      "company_id": "8ee555bb-699f-4f31-9d4d-f7beee09b4e1",
+      "company_name": "挚友文化传播（上海）有限公司",
+      "installment_no": 3,
+      "due_date": "2026-01-15",
+      "amount_due_fen": 450000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 450000,
+      "overdue_days": 0,
+      "status": "waived",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 1,
+      "due_date": "2026-01-31",
+      "amount_due_fen": 2400000,
+      "amount_received_fen": 800000,
+      "outstanding_fen": 1600000,
+      "overdue_days": 89,
+      "status": "partially_received",
+      "invoice_status": "invoicing",
+      "invoice_no": "FP-2026-01-0001"
+    },
+    {
+      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 2,
+      "due_date": "2026-02-28",
+      "amount_due_fen": 1800000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 1800000,
+      "overdue_days": 61,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "224c4181-1979-4712-afc5-693392b202b3",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 2,
+      "due_date": "2026-03-01",
+      "amount_due_fen": 3000000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 3000000,
+      "overdue_days": 60,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "74dd666c-3416-4bdf-a148-6887062184ef",
+      "contract_id": "a38648b7-0d18-4225-bd0b-9fb403125d56",
+      "contract_no": "HT-2025-0123",
+      "company_id": "8ee555bb-699f-4f31-9d4d-f7beee09b4e1
+
+== q=澜图（企业名称模糊） ==
+GET /api/crm/payment-plans?q=%E6%BE%9C%E5%9B%BE
+HTTP 200
+{
+  "items": [
+    {
+      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 1,
+      "due_date": "2026-01-31",
+      "amount_due_fen": 2400000,
+      "amount_received_fen": 800000,
+      "outstanding_fen": 1600000,
+      "overdue_days": 89,
+      "status": "partially_received",
+      "invoice_status": "invoicing",
+      "invoice_no": "FP-2026-01-0001"
+    },
+    {
+      "id": "224c4181-1979-4712-afc5-693392b202b3",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 2,
+      "due_date": "2026-03-01",
+      "amount_due_fen": 3000000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 3000000,
+      "overdue_days": 60,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "86b7c0e8-2559-468a-b195-a1263fa32479",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 3,
+      "due_date": "2026-05-15",
+      "amount_due_fen": 50000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 50000,
+      "overdue_days": 0,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 3,
+  "summary": {
+    "amount_due_total_fen": 5450000,
+    "amount_received_total_fen": 800000,
+    "outstanding_total_fen": 4650000,
+    "by_status": {
+      "partially_received": 1,
+      "pending": 2
+    },
+    "by_invoice_status": {
+      "invoicing": 1,
+      "not_invoiced": 2
+    }
+  },
+  "applied_filters": {
+    "status": [],
+    "invoice_status": [],
+    "company_id": null,
+    "contract_id": null,
+    "due_from": null,
+    "due_to": null,
+    "due_month": null,
+    "overdue_days_min": null,
+    "outstanding_only": false,
+    "amount_min_fen": null,
+    "amount_max_fen": null,
+    "q": "澜图",
+    "sort": "due_date",
+    "today": "2026-04-30",
+    "site_id": null
+  }
+}
+
+== q=HT-2026-000（合同号前缀） ==
+GET /api/crm/payment-plans?q=HT-2026-000
+HTTP 200
+{
+  "items": [
+    {
+      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 1,
+      "due_date": "2026-01-31",
+      "amount_due_fen": 2400000,
+      "amount_received_fen": 800000,
+      "outstanding_fen": 1600000,
+      "overdue_days": 89,
+      "status": "partially_received",
+      "invoice_status": "invoicing",
+      "invoice_no": "FP-2026-01-0001"
+    },
+    {
+      "id": "d077341f-0e1f-4dab-be3f-fd71e278572a",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 1,
+      "due_date": "2026-02-01",
+      "amount_due_fen": 1200000,
+      "amount_received_fen": 1200000,
+      "outstanding_fen": 0,
+      "overdue_days": 0,
+      "status": "received",
+      "invoice_status": "invoiced",
+      "invoice_no": "FP-2026-02-0001"
+    },
+    {
+      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 2,
+      "due_date": "2026-02-28",
+      "amount_due_fen": 1800000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 1800000,
+      "overdue_days": 61,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "224c4181-1979-4712-afc5-693392b202b3",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 2,
+      "due_date": "2026-03-01",
+      "amount_due_fen": 3000000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 3000000,
+      "overdue_days": 60,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "86b7c0e8-2559-468a-b195-a1263fa32479",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c
+
+== 排序：-amount_due_fen ==
+GET /api/crm/payment-plans?sort=-amount_due_fen&page_size=3
+HTTP 200
+{
+  "items": [
+    {
+      "id": "224c4181-1979-4712-afc5-693392b202b3",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 2,
+      "due_date": "2026-03-01",
+      "amount_due_fen": 3000000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 3000000,
+      "overdue_days": 60,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    },
+    {
+      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
+      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "contract_no": "HT-2026-0002",
+      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_name": "苏州澜图空间管理有限公司",
+      "installment_no": 1,
+      "due_date": "2026-01-31",
+      "amount_due_fen": 2400000,
+      "amount_received_fen": 800000,
+      "outstanding_fen": 1600000,
+      "overdue_days": 89,
+      "status": "partially_received",
+      "invoice_status": "invoicing",
+      "invoice_no": "FP-2026-01-0001"
+    },
+    {
+      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
+      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "contract_no": "HT-2026-0001",
+      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_name": "杭州云启数据科技有限公司",
+      "installment_no": 2,
+      "due_date": "2026-02-28",
+      "amount_due_fen": 1800000,
+      "amount_received_fen": 0,
+      "outstanding_fen": 1800000,
+      "overdue_days": 61,
+      "status": "pending",
+      "invoice_status": "not_invoiced",
+      "invoice_no": null
+    }
+  ],
+  "page": 1,
+  "page_size": 3,
+  "total": 10,
+  "summary": {
+    "amount_due_total_fen": 12800000,
+    "amount_received_total_fen": 2900000,
+    "outstanding_total_fen": 9900000,
+    "by_status": {
+      "overdue": 1,
+      "partially_received": 1,
+      "pending": 5,
+      "received": 2,
+      "waived": 1
+    },
+    "by_invoice_status": {
+      "invoiced": 2,
+      "invoicing": 1,
+      "not_invoiced": 7
+    }
+  },
+  "applied_filters": {
+    "status": [],
+    "invoice_status": [],
+    "company_id": null,
+    "contract_id": null,
+    "due_from": null,
+    "due_to": null,
+    "due_month": null,
+    "overdue_days_min": null,
+    "outstanding_only": false,
+    "amount_min_fen": null,
+    "amount_max_fen": null,
+    "q": null,
+    "sort":
+
+== 错误：sort 不在白名单 ==
+GET /api/crm/payment-plans?sort=amount_due_fen
+HTTP 422
+{
+  "error": {
+    "code": "invalid_sort",
+    "message": "sort 必须取自排序白名单",
+    "field": "sort",
+    "details": {
+      "allowed": [
+        "due_date",
+        "-amount_due_fen",
+        "-overdue_days",
+        "contract_no"
+      ],
+      "default": "due_date"
+    }
+  }
+}
+
+== 错误：page_size=101 ==
+GET /api/crm/payment-plans?page_size=101
+HTTP 422
+{
+  "error": {
+    "code": "invalid_page_size",
+    "message": "page_size 必须在 1 到 100 之间",
+    "field": "page_size",
+    "details": {
+      "min": 1,
+      "max": 100,
+      "default": 20
+    }
+  }
+}
+
+== 错误：缺 X-Org-Id ==
+GET /api/crm/payment-plans
+HTTP 403
+{
+  "error": {
+    "code": "missing_org_scope",
+    "message": "缺少组织数据范围",
+    "field": "X-Org-Id",
+    "details": {}
+  }
+}
+
+== 存活探针 ==
+GET /healthz → HTTP 200 {"status":"ok"}
+

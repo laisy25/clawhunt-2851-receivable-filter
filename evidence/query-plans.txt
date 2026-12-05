@@ -1,0 +1,72 @@
+# S2-CRM-032 索引与执行计划证据
+# 生成时间(UTC): 2026-12-05T17:46:52+00:00
+# PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+# datctype=zh-CN datcollate=zh-CN
+
+== pg_trgm 与中文 ==
+  show_trgm('杭州云启数据科技有限公司') = ['0xa6b575', '0xb28ae3', '0xbc6153', '0xc7d06f', '0xccb6d6', '0xd7098e', '0x1185be', '0x343c05', '0x3d0d5c', '0x5456d1', '0x6ac8b3', '0x71c645', '0x7aee86']  (13 个)
+  show_trgm('HT-2026-0001') = ['  0', '  2', '  h', ' 00', ' 20', ' ht', '000', '001', '01 ', '026', '202', '26 ', 'ht ']  (13 个)
+  show_trgm('苏州澜图') = ['0xa08d7f', '0xb2f67e', '0x2612f3', '0x5ca858', '0x669762']  (5 个)
+  说明: 汉字 trigram 非空 ⇒ ILIKE '%中文%' 可以走 ix_companies_name_trgm；
+        若为 0 个，说明库的 ctype 不识汉字（如 C locale），结果仍正确但会退化为顺序扫描。
+
+== 执行计划（SET enable_seqscan = off，用于证明索引可被使用）==
+
+-- 企业名称模糊（单表，验证 pg_trgm GIN 可用）
+   Bitmap Heap Scan on companies  (cost=3550.38..3554.39 rows=1 width=16)
+     Recheck Cond: ((name)::text ~~* '%云启%'::text)
+     ->  Bitmap Index Scan on ix_companies_name_trgm  (cost=0.00..3550.38 rows=1 width=0)
+           Index Cond: ((name)::text ~~* '%云启%'::text)
+
+-- 合同号前缀（单表，验证 text_pattern_ops btree 可用）
+   Index Scan using ix_contracts_contract_no_prefix on contracts  (cost=0.14..8.17 rows=1 width=16)
+     Index Cond: (((contract_no)::text ~>=~ 'HT-2026-000'::text) AND ((contract_no)::text ~<~ 'HT-2026-001'::text))
+     Filter: ((contract_no)::text ~~ 'HT-2026-000%'::text)
+
+-- q=HT-2026-000 合同号前缀
+   Nested Loop  (cost=0.57..25.11 rows=1 width=16)
+     ->  Nested Loop  (cost=0.43..16.79 rows=1 width=32)
+           ->  Nested Loop  (cost=0.29..16.34 rows=1 width=32)
+                 ->  Index Scan using ix_contracts_contract_no_prefix on contracts contract  (cost=0.14..8.17 rows=1 width=32)
+                       Index Cond: (((contract_no)::text ~>=~ 'HT-2026-000'::text) AND ((contract_no)::text ~<~ 'HT-2026-001'::text))
+                       Filter: ((contract_no)::text ~~ 'HT-2026-000%'::text)
+                 ->  Index Scan using ix_payment_plans_contract on payment_plans plan  (cost=0.14..8.16 rows=1 width=32)
+                       Index Cond: (contract_id = contract.id)
+           ->  Index Scan using ix_payment_plan_items_plan on payment_plan_items item  (cost=0.14..0.44 rows=1 width=32)
+                 Index Cond: (plan_id = plan.id)
+                 Filter: (org_id = '9f2b6c1e-0000-4000-8000-000000000001'::uuid)
+     ->  Index Only Scan using pk_companies on companies company  (cost=0.14..8.16 rows=1 width=16)
+           Index Cond: (id = contract.company_id)
+
+-- q=云启 企业名称模糊
+   Nested Loop  (cost=0.57..17.69 rows=1 width=16)
+     ->  Nested Loop  (cost=0.43..16.87 rows=1 width=32)
+           ->  Nested Loop  (cost=0.29..16.42 rows=1 width=32)
+                 ->  Index Scan using ix_payment_plan_items_org_status on payment_plan_items item  (cost=0.14..8.16 rows=1 width=32)
+                       Index Cond: (org_id = '9f2b6c1e-0000-4000-8000-000000000001'::uuid)
+                 ->  Index Scan using pk_payment_plans on payment_plans plan  (cost=0.14..8.16 rows=1 width=32)
+                       Index Cond: (id = item.plan_id)
+           ->  Index Scan using pk_contracts on contracts contract  (cost=0.14..0.44 rows=1 width=32)
+                 Index Cond: (id = plan.contract_id)
+     ->  Index Scan using pk_companies on companies company  (cost=0.14..0.48 rows=1 width=16)
+           Index Cond: (id = contract.company_id)
+           Filter: ((name)::text ~~* '%云启%'::text)
+
+-- 默认列表（租户 + 到期日排序 + 分页）
+   Limit  (cost=40.69..40.73 rows=2 width=178)
+     ->  Incremental Sort  (cost=40.69..40.73 rows=2 width=178)
+           Sort Key: item.due_date, contract.contract_no, item.installment_no, item.id
+           Presorted Key: item.due_date
+           ->  Nested Loop  (cost=0.57..40.68 rows=1 width=178)
+                 ->  Nested Loop  (cost=0.43..24.50 rows=1 width=194)
+                       Join Filter: (contract.id = plan.contract_id)
+                       ->  Nested Loop  (cost=0.29..16.33 rows=1 width=48)
+                             Join Filter: (plan.id = item.plan_id)
+                             ->  Index Scan using ix_payment_plan_items_org_due_status on payment_plan_items item  (cost=0.14..8.16 rows=1 width=48)
+                                   Index Cond: (org_id = '9f2b6c1e-0000-4000-8000-000000000001'::uuid)
+                                   Filter: (deleted_at IS NULL)
+                             ->  Index Scan using uq_payment_plans_contract_version on payment_plans plan  (cost=0.14..8.16 rows=1 width=32)
+                       ->  Index Scan using uq_contracts_org_contract_no on contracts contract  (cost=0.14..8.15 rows=1 width=178)
+                 ->  Index Scan using pk_companies on companies company  (cost=0.14..8.16 rows=1 width=16)
+                       Index Cond: (id = contract.company_id)
+                       Filter: ((deleted_at IS NULL) AND (merged_into_id IS NULL))

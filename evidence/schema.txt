@@ -1,0 +1,109 @@
+# S2-CRM-032 实际库结构（alembic upgrade head 之后）
+# 生成时间(UTC): 2026-12-05T17:46:25+00:00
+# PostgreSQL: 16.9 (datctype=zh-CN)
+# alembic_version: 0001
+
+== 扩展 ==
+  pg_trgm          1.6
+  plpgsql          1.0
+
+== 表 companies ==
+  id                       uuid                         NOT NULL gen_random_uuid()
+  org_id                   uuid                         NOT NULL 
+  site_id                  uuid                         NOT NULL 
+  name                     character varying            NOT NULL 
+  merged_into_id           uuid                         NULL     
+  created_at               timestamp with time zone     NOT NULL now()
+  created_by               character varying            NOT NULL 
+  updated_at               timestamp with time zone     NOT NULL now()
+  deleted_at               timestamp with time zone     NULL     
+  -- 约束 --
+  ck_companies_name_not_blank                    CHECK ((btrim((name)::text) <> ''::text))
+  fk_companies_merged_into_id                    FOREIGN KEY (merged_into_id) REFERENCES companies(id) ON DELETE SET NULL
+  pk_companies                                   PRIMARY KEY (id)
+  -- 索引 --
+  CREATE INDEX ix_companies_name_trgm ON public.companies USING gin (name gin_trgm_ops)
+  CREATE INDEX ix_companies_org_name ON public.companies USING btree (org_id, name)
+  CREATE UNIQUE INDEX pk_companies ON public.companies USING btree (id)
+
+== 表 contracts ==
+  id                       uuid                         NOT NULL gen_random_uuid()
+  org_id                   uuid                         NOT NULL 
+  site_id                  uuid                         NOT NULL 
+  company_id               uuid                         NOT NULL 
+  contract_no              character varying            NOT NULL 
+  signed_on                date                         NOT NULL 
+  created_at               timestamp with time zone     NOT NULL now()
+  created_by               character varying            NOT NULL 
+  updated_at               timestamp with time zone     NOT NULL now()
+  deleted_at               timestamp with time zone     NULL     
+  -- 约束 --
+  ck_contracts_contract_no_trimmed               CHECK ((btrim((contract_no)::text) = (contract_no)::text))
+  ck_contracts_contract_no_upper                 CHECK (((contract_no)::text = upper((contract_no)::text)))
+  fk_contracts_company_id                        FOREIGN KEY (company_id) REFERENCES companies(id)
+  pk_contracts                                   PRIMARY KEY (id)
+  -- 索引 --
+  CREATE INDEX ix_contracts_contract_no_prefix ON public.contracts USING btree (contract_no text_pattern_ops)
+  CREATE INDEX ix_contracts_org_company ON public.contracts USING btree (org_id, company_id)
+  CREATE UNIQUE INDEX pk_contracts ON public.contracts USING btree (id)
+  CREATE UNIQUE INDEX uq_contracts_org_contract_no ON public.contracts USING btree (org_id, contract_no) WHERE (deleted_at IS NULL)
+
+== 表 payment_plans ==
+  id                       uuid                         NOT NULL gen_random_uuid()
+  org_id                   uuid                         NOT NULL 
+  site_id                  uuid                         NOT NULL 
+  contract_id              uuid                         NOT NULL 
+  company_id               uuid                         NOT NULL 
+  plan_version             integer                      NOT NULL 
+  status                   character varying            NOT NULL 'draft'::character varying
+  total_amount_fen         bigint                       NOT NULL 
+  created_at               timestamp with time zone     NOT NULL now()
+  created_by               character varying            NOT NULL 
+  updated_at               timestamp with time zone     NOT NULL now()
+  deleted_at               timestamp with time zone     NULL     
+  -- 约束 --
+  ck_payment_plans_plan_version_positive         CHECK ((plan_version >= 1))
+  ck_payment_plans_status_valid                  CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'active'::character varying, 'superseded'::character varying, 'closed'::character varying])::text[])))
+  ck_payment_plans_total_amount_non_negative     CHECK ((total_amount_fen >= 0))
+  fk_payment_plans_company_id                    FOREIGN KEY (company_id) REFERENCES companies(id)
+  fk_payment_plans_contract_id                   FOREIGN KEY (contract_id) REFERENCES contracts(id)
+  pk_payment_plans                               PRIMARY KEY (id)
+  -- 索引 --
+  CREATE INDEX ix_payment_plans_contract ON public.payment_plans USING btree (contract_id)
+  CREATE INDEX ix_payment_plans_org_company_status ON public.payment_plans USING btree (org_id, company_id, status)
+  CREATE UNIQUE INDEX pk_payment_plans ON public.payment_plans USING btree (id)
+  CREATE UNIQUE INDEX uq_payment_plans_contract_version ON public.payment_plans USING btree (contract_id, plan_version) WHERE (deleted_at IS NULL)
+
+== 表 payment_plan_items ==
+  id                       uuid                         NOT NULL gen_random_uuid()
+  org_id                   uuid                         NOT NULL 
+  site_id                  uuid                         NOT NULL 
+  plan_id                  uuid                         NOT NULL 
+  installment_no           integer                      NOT NULL 
+  due_date                 date                         NOT NULL 
+  amount_due_fen           bigint                       NOT NULL 
+  amount_received_fen      bigint                       NOT NULL 0
+  status                   character varying            NOT NULL 'pending'::character varying
+  invoice_status           character varying            NOT NULL 'not_invoiced'::character varying
+  invoice_no               character varying            NULL     
+  remark                   text                         NULL     
+  created_at               timestamp with time zone     NOT NULL now()
+  created_by               character varying            NOT NULL 
+  updated_at               timestamp with time zone     NOT NULL now()
+  deleted_at               timestamp with time zone     NULL     
+  -- 约束 --
+  ck_payment_plan_items_amount_due_positive      CHECK ((amount_due_fen > 0))
+  ck_payment_plan_items_installment_no_positive  CHECK ((installment_no >= 1))
+  ck_payment_plan_items_invoice_status_valid     CHECK (((invoice_status)::text = ANY ((ARRAY['not_invoiced'::character varying, 'invoicing'::character varying, 'invoiced'::character varying, 'red_flushed'::character varying])::text[])))
+  ck_payment_plan_items_received_within_due      CHECK (((amount_received_fen >= 0) AND (amount_received_fen <= amount_due_fen)))
+  ck_payment_plan_items_status_valid             CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'partially_received'::character varying, 'received'::character varying, 'overdue'::character varying, 'waived'::character varying, 'cancelled'::character varying])::text[])))
+  fk_payment_plan_items_plan_id                  FOREIGN KEY (plan_id) REFERENCES payment_plans(id) ON DELETE CASCADE
+  pk_payment_plan_items                          PRIMARY KEY (id)
+  -- 索引 --
+  CREATE INDEX ix_payment_plan_items_org_due_status ON public.payment_plan_items USING btree (org_id, due_date, status)
+  CREATE INDEX ix_payment_plan_items_org_invoice_status ON public.payment_plan_items USING btree (org_id, invoice_status)
+  CREATE INDEX ix_payment_plan_items_org_status ON public.payment_plan_items USING btree (org_id, status)
+  CREATE INDEX ix_payment_plan_items_plan ON public.payment_plan_items USING btree (plan_id)
+  CREATE UNIQUE INDEX pk_payment_plan_items ON public.payment_plan_items USING btree (id)
+  CREATE UNIQUE INDEX uq_payment_plan_items_plan_installment ON public.payment_plan_items USING btree (plan_id, installment_no) WHERE (deleted_at IS NULL)
+

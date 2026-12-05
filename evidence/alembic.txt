@@ -1,0 +1,38 @@
+# S2-CRM-032 迁移往返证据
+# 生成时间(UTC): 2026-12-05T17:49:05+00:00
+# 临时库: crm_pp_mig_bfdead2d62（跑完 DROP）
+
+== alembic upgrade head ==  (rc=0)
+  表数=4 索引数=18
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, crm payment plans list (S2-CRM-032)
+
+== alembic downgrade base ==  (rc=0)
+  表数=0 索引数=1
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0001 -> , crm payment plans list (S2-CRM-032)
+
+== alembic upgrade head（再次） ==  (rc=0)
+  表数=4 索引数=18
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, crm payment plans list (S2-CRM-032)
+
+== alembic check ==  (rc=0)
+  表数=4 索引数=18
+No new upgrade operations detected.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+
+== alembic heads ==  (rc=0)
+  表数=4 索引数=18
+0001 (head)
+
