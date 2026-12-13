@@ -241,6 +241,16 @@ def parse_list_params(
 
     keyword = (q or "").strip()
     if keyword:
+        # PostgreSQL 的 text 不允许 NUL；放过去会在驱动层抛异常变成 500。
+        # 这类输入必须在参数层就挡成 422（前端只认 error.code）。
+        if "\x00" in keyword:
+            raise ApiError(
+                422,
+                "invalid_q",
+                "q 不能包含 NUL 字符",
+                field="q",
+                details={"forbidden": "U+0000"},
+            )
         if len(keyword) > _Q_MAX_LEN:
             raise ApiError(
                 422,

@@ -19,9 +19,17 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 #: 未预期异常走 logger，响应里只给稳定 code，不把堆栈/连接串暴露给调用方
 logger = logging.getLogger(__name__)
+
+#: 框架层"没有走到路由函数"的 4xx：同样收进统一信封，前端不需要第二套解析
+_HTTP_ERROR_CODES = {
+    404: ("not_found", "接口不存在"),
+    405: ("method_not_allowed", "请求方法不允许"),
+    415: ("unsupported_media_type", "请求体类型不支持"),
+}
 
 
 class ApiError(Exception):
@@ -86,6 +94,29 @@ def register_error_handlers(app: FastAPI) -> None:
                     "details": {"errors": errors},
                 }
             },
+        )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _handle_http_exception(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+        """框架层 4xx（404/405/415 等）也进统一信封。
+
+        这些分支不经过路由函数、不走 :class:`ApiError`，但前端仍应只解析
+        ``error.code``；``Allow`` 等协议头原样带回。
+        """
+        code, message = _HTTP_ERROR_CODES.get(
+            exc.status_code, ("http_error", str(exc.detail) or "请求无法处理")
+        )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error": {
+                    "code": code,
+                    "message": message,
+                    "field": None,
+                    "details": {},
+                }
+            },
+            headers=getattr(exc, "headers", None),
         )
 
     @app.exception_handler(Exception)

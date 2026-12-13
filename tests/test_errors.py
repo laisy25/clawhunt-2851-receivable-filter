@@ -132,3 +132,32 @@ def test_unexpected_error_uses_same_envelope(app):
 def test_health_and_ready(client):
     assert client.get("/healthz").json() == {"status": "ok"}
     assert client.get("/readyz").json() == {"status": "ready"}
+
+
+@pytest.mark.parametrize("nul_q", ["\x00", "abc\x00def"])
+def test_q_with_nul_byte_is_422_not_500(client, headers, nul_q):
+    """``q`` 里的 NUL：PostgreSQL 的 text 不接受，必须在参数层 422。"""
+    response = fetch(client, headers, {"q": nul_q})
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "invalid_q"
+    assert error["field"] == "q"
+    assert error["details"] == {"forbidden": "U+0000"}
+
+
+def test_unknown_path_uses_same_envelope(client):
+    """框架层的 404 也进统一信封：前端不需要为 404 写第二套解析。"""
+    response = client.get("/api/crm/does-not-exist")
+    assert response.status_code == 404
+    error = response.json()["error"]
+    assert error["code"] == "not_found"
+    assert set(error) == {"code", "message", "field", "details"}
+
+
+def test_wrong_method_uses_same_envelope(client):
+    """只读接口收到 POST → 405，但形状仍与 ApiError 一致。"""
+    response = client.post("/api/crm/payment-plans")
+    assert response.status_code == 405
+    error = response.json()["error"]
+    assert error["code"] == "method_not_allowed"
+    assert response.headers.get("allow") == "GET"

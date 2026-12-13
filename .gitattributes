@@ -1,0 +1,3 @@
+# evidence/*.txt 是逐字节留档的证据文件：禁用换行转换，
+# 保证 README 里按仓库字节计算的 sha256 在任何平台（含 Windows）都可核对。
+evidence/*.txt -text
