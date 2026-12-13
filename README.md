@@ -310,7 +310,7 @@ counts  = SELECT status, count(*) FROM filtered GROUP BY status        （invoic
 | 1. `due_month=2026-02` 只返回 2026-02-01 至 2026-02-28 的期次（测试断言） | `tests/test_filters.py::test_acceptance_due_month_february_2026_bounds`、`::test_acceptance_due_month_leap_february_2028_includes_29th` | 命中集合恰为 a/b/m，日期序列 `02-01 / 02-10 / 02-28`；01-31、03-01 不在；闰年 2 月含 29 日 |
 | 2. `summary` 三个合计与逐条整数相加结果相等（测试断言） | `tests/test_summary.py::test_acceptance_summary_totals_equal_row_sums`、`::test_acceptance_summary_outstanding_equals_due_minus_received` | 逐页取回 14 行整数相加 == 汇总，且等于 14,430,000 / 3,100,000 / 11,330,000 |
 | 3. `overdue_days_min=30` 的边界用例通过（冻结时间测试） | `tests/test_filters.py::test_acceptance_overdue_days_min_boundary_30`、`::test_acceptance_overdue_days_min_boundary_31_excludes_30`、`tests/test_clock.py::test_overdue_filter_and_column_agree_after_clock_shift` | 30 天在、29 天不在、31 天筛掉 30 天；同一天口径下筛出行的 `overdue_days` 全 ≥ 30 |
-| 4. 每个筛选参数至少 1 条用例，pytest 通过 | `tests/test_filters.py`（每个参数一条，按参数名命名）、`tests/test_errors.py`、`tests/test_units.py` | 12 个筛选参数逐一覆盖含边界/非法值；全量 121 条通过 |
+| 4. 每个筛选参数至少 1 条用例，pytest 通过 | `tests/test_filters.py`（每个参数一条，按参数名命名）、`tests/test_errors.py`、`tests/test_units.py` | 12 个筛选参数逐一覆盖含边界/非法值；全量 125 条通过（含 §9.2 的 4 条性质测试） |
 
 ### 9.1 筛选参数 → 用例 → 断言
 
@@ -333,8 +333,28 @@ counts  = SELECT status, count(*) FROM filtered GROUP BY status        （invoic
 `test_sort_by_amount_desc`、`test_sort_by_overdue_days_desc`、`test_sort_by_contract_no`、
 `test_sort_stays_stable_across_pages`，相同值按期次号与 id 兜底。
 
+### 9.2 任意输入 + 标准答案可复算（`tests/test_property.py`）
+
+不写死"第 N 组输入对应第 M 行"，而是用固定种子的随机组合循环验证：
+
+| 用例 | 循环 | 比对内容 |
+| --- | --- | --- |
+| `test_random_filter_combinations_match_reference` | 40 组随机筛选（状态、开票、区间、月份、逾期下限、未收、金额区间、q、排序任意组合） | 行集合、顺序、`outstanding_fen`、`overdue_days`、合计、两份计数 |
+| `test_random_pagination_concatenation_equals_full_result` | 15 组随机 page_size（1–6） | 逐页拼接 == 单页全量 == 参考实现，无重复无跳行 |
+| `test_random_scope_summary_matches_reference` | 20 组随机口径 | summary 与参考实现逐分一致，且换 page_size 不变 |
+| `test_overdue_days_min_combined_with_outstanding_only` | 5 组交叉组合（逾期 30/60/0/不加 × 未收开/关） | 两条件同时开启时落在交集上，合计与参考实现一致 |
+
+参考实现（`tests/test_property.py::_load_rows` / `_expected`）不 import `app.services`：
+它用 psycopg 把四张表全量读进内存，在 Python 里按需求文字重算过滤、逾期天数、排序与合计。
+两套算法独立，少一个条件、边界写成开区间、分页与汇总不同源都会在这里暴露。
+种子固定（`20260430` / `20260431` / `20260432`），失败可原样复现：
+
+```bash
+python -m pytest tests/test_property.py -q
+```
+
 复跑命令与原始输出：`python scripts/run_tests.py` → `evidence/tests.txt`（末行
-`121 passed`）。逐条抽跑：
+`125 passed`）。逐条抽跑：
 
 ```bash
 python -m pytest tests/test_filters.py -k "due_month or overdue_days_min or q_"
@@ -348,7 +368,7 @@ python -m pytest tests/test_clock.py
 
 | 文件 | 内容 |
 | --- | --- |
-| `evidence/tests.txt` | 全量 pytest 原始输出（含汇总行），头部记录 Python / PostgreSQL 版本与建库方式 |
+| `evidence/tests.txt` | 全量 pytest 原始输出（含汇总行），头部记录 Python 版本、PostgreSQL 主版本与建库方式 |
 | `evidence/schema.txt` | 真实库的列、约束、索引、扩展、迁移版本 |
 | `evidence/query-plans.txt` | `show_trgm` 中文 trigram + `EXPLAIN` 证明两条索引可被使用 |
 | `evidence/smoke.txt` | 真实 uvicorn + 真实 PostgreSQL 下的 10 组请求与响应（含 200/403/422） |
@@ -358,11 +378,11 @@ python -m pytest tests/test_clock.py
 
 | 文件 | 字节 | sha256 |
 | --- | --- | --- |
-| `evidence/tests.txt` | 2411 | `73f1991a4a1a2ae914a84e63eeddd8a8a36910dd5851102474ede75c87d4009c` |
-| `evidence/schema.txt` | 7816 | `e9ac6b28ae9cc89cbce86d58a109feaac73d9da4e322f036cac0d5d27d25a97c` |
-| `evidence/query-plans.txt` | 5196 | `0750b1fdc2e37168a2f5863b55f2ff97fe72109fca71a9da23e6d14754918c24` |
-| `evidence/smoke.txt` | 18729 | `75c827c46afc68d3d2555b93bb1e5c5c3f722297785f94209696d420ea18b0b2` |
-| `evidence/alembic.txt` | 1836 | `0bd82554d52d07a946184fb76bf66b8767cc4d397bbe41ba79254e3ac7802496` |
+| `evidence/tests.txt` | 2499 | `cfb4456e272b7ba6290c0f53d88650cefc072bbee57106eee0794e883a22f2b4` |
+| `evidence/schema.txt` | 7812 | `85b329e4be72a411dc4f4ecff9b86b54045f58fece6d938a7581ba66e78b9d8c` |
+| `evidence/query-plans.txt` | 4975 | `4fa7b3401d95ef230fc70f3caf2b4c381029726dcdecdd01a1a16ea5e9a44eb3` |
+| `evidence/smoke.txt` | 18729 | `b890eb11d0c207ebbbff9cd59f16b4751a0e439c74b678f0e727afd334be25bf` |
+| `evidence/alembic.txt` | 1836 | `124955ecb41b150a81cafcf0167218cc56dd34cbb52160330779d44e566f0d43` |
 
 生成环境固定记录在每份证据的头部（Python 版本、PostgreSQL `server_version`、
 `datctype`、建表方式、命令），换机器复跑时差异一眼可见。

@@ -1,6 +1,6 @@
 # S2-CRM-032 迁移往返证据
-# 生成时间(UTC): 2026-12-05T17:49:05+00:00
-# 临时库: crm_pp_mig_bfdead2d62（跑完 DROP）
+# 生成时间(UTC): 2026-12-13T13:36:22+00:00
+# 临时库: crm_pp_mig_4a618c84da（跑完 DROP）
 
 == alembic upgrade head ==  (rc=0)
   表数=4 索引数=18

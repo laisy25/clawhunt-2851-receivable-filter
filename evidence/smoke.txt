@@ -1,5 +1,5 @@
 # S2-CRM-032 运行态冒烟证据（真实 uvicorn + 真实 PostgreSQL 16.9）
-# 生成时间(UTC): 2026-12-05T17:47:44+00:00
+# 生成时间(UTC): 2026-12-13T13:36:49+00:00
 # 服务: http://127.0.0.1:8011  数据库: 见 README；CRM_PAYMENT_TODAY=2026-04-30
 # 全部数据虚构，不含真实企业或个人信息
 
@@ -9,10 +9,10 @@ HTTP 200
 {
   "items": [
     {
-      "id": "74a85d1c-c0f0-4604-9547-ec94c1fa2eb2",
-      "contract_id": "a38648b7-0d18-4225-bd0b-9fb403125d56",
+      "id": "84568e66-b092-49e2-b6ab-001ecfa277a0",
+      "contract_id": "62491108-afe1-4ad5-b0ee-57f1559f5f32",
       "contract_no": "HT-2025-0123",
-      "company_id": "8ee555bb-699f-4f31-9d4d-f7beee09b4e1",
+      "company_id": "a46cbe9a-43fc-4948-8581-3c1252d2ed81",
       "company_name": "挚友文化传播（上海）有限公司",
       "installment_no": 3,
       "due_date": "2026-01-15",
@@ -25,10 +25,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "fe8c6afd-efc3-4ad3-98f4-dabc950a7115",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 1,
       "due_date": "2026-01-31",
@@ -41,10 +41,10 @@ HTTP 200
       "invoice_no": "FP-2026-01-0001"
     },
     {
-      "id": "d077341f-0e1f-4dab-be3f-fd71e278572a",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "ec6081ce-7110-44a2-ba78-e66216923101",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 1,
       "due_date": "2026-02-01",
@@ -57,10 +57,10 @@ HTTP 200
       "invoice_no": "FP-2026-02-0001"
     },
     {
-      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "7b66b6ae-1531-4fdf-afc1-62c83eec379f",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 2,
       "due_date": "2026-02-28",
@@ -73,10 +73,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "224c4181-1979-4712-afc5-693392b202b3",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "df32277c-ecba-4eea-ac3c-84559fae8838",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f
+      "company_id": "a369534c-132a-44e7-aac4-1ae
 
 == 验收 1：due_month=2026-02 ==
 GET /api/crm/payment-plans?due_month=2026-02
@@ -84,10 +84,10 @@ HTTP 200
 {
   "items": [
     {
-      "id": "d077341f-0e1f-4dab-be3f-fd71e278572a",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "ec6081ce-7110-44a2-ba78-e66216923101",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 1,
       "due_date": "2026-02-01",
@@ -100,10 +100,10 @@ HTTP 200
       "invoice_no": "FP-2026-02-0001"
     },
     {
-      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "7b66b6ae-1531-4fdf-afc1-62c83eec379f",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 2,
       "due_date": "2026-02-28",
@@ -157,10 +157,10 @@ HTTP 200
 {
   "items": [
     {
-      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "fe8c6afd-efc3-4ad3-98f4-dabc950a7115",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 1,
       "due_date": "2026-01-31",
@@ -173,10 +173,10 @@ HTTP 200
       "invoice_no": "FP-2026-01-0001"
     },
     {
-      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "7b66b6ae-1531-4fdf-afc1-62c83eec379f",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 2,
       "due_date": "2026-02-28",
@@ -189,10 +189,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "224c4181-1979-4712-afc5-693392b202b3",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "df32277c-ecba-4eea-ac3c-84559fae8838",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 2,
       "due_date": "2026-03-01",
@@ -205,10 +205,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "74dd666c-3416-4bdf-a148-6887062184ef",
-      "contract_id": "a38648b7-0d18-4225-bd0b-9fb403125d56",
+      "id": "fce7b68c-2f44-40be-accc-400b27649ee6",
+      "contract_id": "62491108-afe1-4ad5-b0ee-57f1559f5f32",
       "contract_no": "HT-2025-0123",
-      "company_id": "8ee555bb-699f-4f31-9d4d-f7beee09b4e1",
+      "company_id": "a46cbe9a-43fc-4948-8581-3c1252d2ed81",
       "company_name": "挚友文化传播（上海）有限公司",
       "installment_no": 4,
       "due_date": "2026-03-31",
@@ -237,10 +237,10 @@ HTTP 200
 {
   "items": [
     {
-      "id": "74a85d1c-c0f0-4604-9547-ec94c1fa2eb2",
-      "contract_id": "a38648b7-0d18-4225-bd0b-9fb403125d56",
+      "id": "84568e66-b092-49e2-b6ab-001ecfa277a0",
+      "contract_id": "62491108-afe1-4ad5-b0ee-57f1559f5f32",
       "contract_no": "HT-2025-0123",
-      "company_id": "8ee555bb-699f-4f31-9d4d-f7beee09b4e1",
+      "company_id": "a46cbe9a-43fc-4948-8581-3c1252d2ed81",
       "company_name": "挚友文化传播（上海）有限公司",
       "installment_no": 3,
       "due_date": "2026-01-15",
@@ -253,10 +253,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "fe8c6afd-efc3-4ad3-98f4-dabc950a7115",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 1,
       "due_date": "2026-01-31",
@@ -269,10 +269,10 @@ HTTP 200
       "invoice_no": "FP-2026-01-0001"
     },
     {
-      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "7b66b6ae-1531-4fdf-afc1-62c83eec379f",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 2,
       "due_date": "2026-02-28",
@@ -285,10 +285,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "224c4181-1979-4712-afc5-693392b202b3",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "df32277c-ecba-4eea-ac3c-84559fae8838",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 2,
       "due_date": "2026-03-01",
@@ -301,10 +301,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "74dd666c-3416-4bdf-a148-6887062184ef",
-      "contract_id": "a38648b7-0d18-4225-bd0b-9fb403125d56",
+      "id": "fce7b68c-2f44-40be-accc-400b27649ee6",
+      "contract_id": "62491108-afe1-4ad5-b0ee-57f1559f5f32",
       "contract_no": "HT-2025-0123",
-      "company_id": "8ee555bb-699f-4f31-9d4d-f7beee09b4e1
+      "company_id": "a46cbe9a-43fc-4948-8581-3c1252d2ed81
 
 == q=澜图（企业名称模糊） ==
 GET /api/crm/payment-plans?q=%E6%BE%9C%E5%9B%BE
@@ -312,10 +312,10 @@ HTTP 200
 {
   "items": [
     {
-      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "fe8c6afd-efc3-4ad3-98f4-dabc950a7115",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 1,
       "due_date": "2026-01-31",
@@ -328,10 +328,10 @@ HTTP 200
       "invoice_no": "FP-2026-01-0001"
     },
     {
-      "id": "224c4181-1979-4712-afc5-693392b202b3",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "df32277c-ecba-4eea-ac3c-84559fae8838",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 2,
       "due_date": "2026-03-01",
@@ -344,10 +344,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "86b7c0e8-2559-468a-b195-a1263fa32479",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "a90774aa-45d5-4c31-bcf4-3bf6012573bc",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 3,
       "due_date": "2026-05-15",
@@ -401,10 +401,10 @@ HTTP 200
 {
   "items": [
     {
-      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "fe8c6afd-efc3-4ad3-98f4-dabc950a7115",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 1,
       "due_date": "2026-01-31",
@@ -417,10 +417,10 @@ HTTP 200
       "invoice_no": "FP-2026-01-0001"
     },
     {
-      "id": "d077341f-0e1f-4dab-be3f-fd71e278572a",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "ec6081ce-7110-44a2-ba78-e66216923101",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 1,
       "due_date": "2026-02-01",
@@ -433,10 +433,10 @@ HTTP 200
       "invoice_no": "FP-2026-02-0001"
     },
     {
-      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "7b66b6ae-1531-4fdf-afc1-62c83eec379f",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 2,
       "due_date": "2026-02-28",
@@ -449,10 +449,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "224c4181-1979-4712-afc5-693392b202b3",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "df32277c-ecba-4eea-ac3c-84559fae8838",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 2,
       "due_date": "2026-03-01",
@@ -465,10 +465,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "86b7c0e8-2559-468a-b195-a1263fa32479",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "a90774aa-45d5-4c31-bcf4-3bf6012573bc",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c
+      "company_id": "a369534c-132a-44e7-aac4-1
 
 == 排序：-amount_due_fen ==
 GET /api/crm/payment-plans?sort=-amount_due_fen&page_size=3
@@ -476,10 +476,10 @@ HTTP 200
 {
   "items": [
     {
-      "id": "224c4181-1979-4712-afc5-693392b202b3",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "df32277c-ecba-4eea-ac3c-84559fae8838",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 2,
       "due_date": "2026-03-01",
@@ -492,10 +492,10 @@ HTTP 200
       "invoice_no": null
     },
     {
-      "id": "7d09f1dd-293c-4c15-9197-4eef6ad51e65",
-      "contract_id": "e3b1b532-378e-4fb8-a077-31d92e31dad8",
+      "id": "fe8c6afd-efc3-4ad3-98f4-dabc950a7115",
+      "contract_id": "b282158b-f597-472a-91ce-87e23a6814c5",
       "contract_no": "HT-2026-0002",
-      "company_id": "853b9b63-99c8-45a9-8df1-c3f9d618d1b7",
+      "company_id": "a369534c-132a-44e7-aac4-1aec78b326ed",
       "company_name": "苏州澜图空间管理有限公司",
       "installment_no": 1,
       "due_date": "2026-01-31",
@@ -508,10 +508,10 @@ HTTP 200
       "invoice_no": "FP-2026-01-0001"
     },
     {
-      "id": "0ebb96ab-8201-4651-ab3e-cef591f5273e",
-      "contract_id": "ea604997-5076-48ca-8c6b-2a6b763a78ef",
+      "id": "7b66b6ae-1531-4fdf-afc1-62c83eec379f",
+      "contract_id": "ec35e190-cff6-4f6d-8b79-3cc842ca37d7",
       "contract_no": "HT-2026-0001",
-      "company_id": "8b8483c7-9666-47e9-82d2-e4de68cc6424",
+      "company_id": "6fe3d737-87c5-4dd0-82cf-b29e8b3ab291",
       "company_name": "杭州云启数据科技有限公司",
       "installment_no": 2,
       "due_date": "2026-02-28",

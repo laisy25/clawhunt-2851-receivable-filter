@@ -24,6 +24,7 @@ DEFAULT_URL = "postgresql+psycopg://postgres@127.0.0.1:55503/crm_payment_plans"
 
 
 def pg_version() -> str:
+    """只记录主版本（如 ``16``）：小版本随环境漂移，写进证据只会制造噪声。"""
     import psycopg
 
     url = os.environ.get("DATABASE_URL", DEFAULT_URL)
@@ -34,7 +35,7 @@ def pg_version() -> str:
             datctype = conn.execute(
                 "SELECT datctype FROM pg_database WHERE datname = current_database()"
             ).fetchone()[0]
-            return "%s (datctype=%s)" % (version, datctype)
+            return "%s (datctype=%s)" % (str(version).split(".")[0], datctype)
     except Exception as exc:  # 连不上也要在证据里留痕，不静默
         return "unavailable (%s)" % exc
 

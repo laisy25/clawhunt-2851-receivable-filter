@@ -1,6 +1,6 @@
 # S2-CRM-032 实际库结构（alembic upgrade head 之后）
-# 生成时间(UTC): 2026-12-05T17:46:25+00:00
-# PostgreSQL: 16.9 (datctype=zh-CN)
+# 生成时间(UTC): 2026-12-13T13:36:33+00:00
+# PostgreSQL: 16.9 (datctype=C)
 # alembic_version: 0001
 
 == 扩展 ==

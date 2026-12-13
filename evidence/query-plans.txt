@@ -1,12 +1,12 @@
 # S2-CRM-032 索引与执行计划证据
-# 生成时间(UTC): 2026-12-05T17:46:52+00:00
+# 生成时间(UTC): 2026-12-13T13:36:35+00:00
 # PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
-# datctype=zh-CN datcollate=zh-CN
+# datctype=C datcollate=C
 
 == pg_trgm 与中文 ==
-  show_trgm('杭州云启数据科技有限公司') = ['0xa6b575', '0xb28ae3', '0xbc6153', '0xc7d06f', '0xccb6d6', '0xd7098e', '0x1185be', '0x343c05', '0x3d0d5c', '0x5456d1', '0x6ac8b3', '0x71c645', '0x7aee86']  (13 个)
+  show_trgm('杭州云启数据科技有限公司') = []  (0 个)
   show_trgm('HT-2026-0001') = ['  0', '  2', '  h', ' 00', ' 20', ' ht', '000', '001', '01 ', '026', '202', '26 ', 'ht ']  (13 个)
-  show_trgm('苏州澜图') = ['0xa08d7f', '0xb2f67e', '0x2612f3', '0x5ca858', '0x669762']  (5 个)
+  show_trgm('苏州澜图') = []  (0 个)
   说明: 汉字 trigram 非空 ⇒ ILIKE '%中文%' 可以走 ix_companies_name_trgm；
         若为 0 个，说明库的 ctype 不识汉字（如 C locale），结果仍正确但会退化为顺序扫描。
 
