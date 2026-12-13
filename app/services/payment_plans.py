@@ -40,6 +40,9 @@ DEFAULT_SORT = "due_date"
 _MONTH_RE = re.compile(r"^(\d{4})-(\d{2})$")
 _PAGE_MAX = 100_000
 _OVERDUE_DAYS_MAX = 3_650
+#: 金额列是 BIGINT：超出这个范围的值必须在参数层拦下，
+#: 否则会一路绑到 SQL 上变成 ``bigint out of range``（500 而不是 422）。
+_AMOUNT_FEN_MAX = 9_223_372_036_854_775_807
 _Q_MAX_LEN = 64
 _LIKE_ESCAPE = "\\"
 
@@ -218,8 +221,12 @@ def parse_list_params(
     if month_raw is not None:
         month_range = parse_month(month_raw)
 
-    amount_min_fen = _positive_int(amount_min_fen, field_name="amount_min_fen")
-    amount_max_fen = _positive_int(amount_max_fen, field_name="amount_max_fen")
+    amount_min_fen = _positive_int(
+        amount_min_fen, field_name="amount_min_fen", maximum=_AMOUNT_FEN_MAX
+    )
+    amount_max_fen = _positive_int(
+        amount_max_fen, field_name="amount_max_fen", maximum=_AMOUNT_FEN_MAX
+    )
     if amount_min_fen is not None and amount_max_fen is not None and amount_min_fen > amount_max_fen:
         raise ApiError(
             422,

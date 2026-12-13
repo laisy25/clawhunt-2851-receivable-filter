@@ -10,6 +10,9 @@ import pytest
 
 from support import fetch
 
+#: 金额列是 BIGINT：超过它的参数必须在参数层挡成 422，不能落到 SQL 上变成 500
+BIGINT_MAX = 9_223_372_036_854_775_807
+
 
 def test_missing_user_header_is_403(client):
     response = client.get("/api/crm/payment-plans", headers={"X-Org-Id": "9f2b6c1e-0000-4000-8000-000000000001"})
@@ -78,6 +81,52 @@ def test_error_envelope_shape(client, headers):
     error = fetch(client, headers, {"sort": "nope"}).json()["error"]
     assert set(error) == {"code", "message", "field", "details"}
     assert isinstance(error["message"], str) and error["message"]
+
+
+@pytest.mark.parametrize(
+    ("params", "code", "field"),
+    [
+        ({"amount_min_fen": BIGINT_MAX + 1}, "invalid_amount_min_fen", "amount_min_fen"),
+        ({"amount_max_fen": BIGINT_MAX + 1}, "invalid_amount_max_fen", "amount_max_fen"),
+        ({"amount_min_fen": 10**25}, "invalid_amount_min_fen", "amount_min_fen"),
+        ({"amount_max_fen": 10**25}, "invalid_amount_max_fen", "amount_max_fen"),
+    ],
+)
+def test_amount_beyond_bigint_is_422_not_500(client, headers, params, code, field):
+    """超出 BIGINT 的金额：参数层 422，而不是到库里报 bigint out of range（500）。"""
+    response = fetch(client, headers, params)
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == code
+    assert error["field"] == field
+    assert error["details"]["max"] == BIGINT_MAX
+
+
+def test_amount_bigint_max_boundary_is_accepted(world, client, headers):
+    """上限本身是合法值（含边界）：不能误伤成 422。"""
+    above = fetch(client, headers, {"amount_min_fen": BIGINT_MAX})
+    assert above.status_code == 200
+    assert above.json()["total"] == 0
+    below = fetch(client, headers, {"amount_max_fen": BIGINT_MAX})
+    assert below.status_code == 200
+    assert below.json()["total"] == 14
+
+
+def test_unexpected_error_uses_same_envelope(app):
+    """兜底 5xx 也走同一个信封：前端只认 error.code，5xx 不退化成纯文本。"""
+    from fastapi.testclient import TestClient
+
+    @app.get("/__boom")
+    def _boom() -> None:
+        raise RuntimeError("boom")
+
+    with TestClient(app, raise_server_exceptions=False) as boom_client:
+        response = boom_client.get("/__boom")
+    assert response.status_code == 500
+    error = response.json()["error"]
+    assert error["code"] == "internal_error"
+    assert set(error) == {"code", "message", "field", "details"}
+    assert error["details"] == {}
 
 
 def test_health_and_ready(client):

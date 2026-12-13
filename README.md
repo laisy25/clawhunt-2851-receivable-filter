@@ -93,8 +93,8 @@ GET /api/crm/payment-plans
 | `due_month` | `YYYY-MM` | 不限 | 等价于该月**首日至末日**；2 月按实际天数（闰年 29）。与 `due_from`/`due_to` 同时给时取交集 |
 | `overdue_days_min` | int ≥ 0 | 不限 | 「今天减到期日 ≥ N **且未结清**」；未结清 = 实收 < 应收且状态不是 `waived`/`cancelled`。到期当天 `overdue_days=0`，但 `N=0` 仍包含它（已到期未收），`N=1` 才排除 |
 | `outstanding_only` | bool | `false` | 为真时只返回应收大于实收的期次 |
-| `amount_min_fen` | int ≥ 0 | 不限 | 应收金额下限（分，含） |
-| `amount_max_fen` | int ≥ 0 | 不限 | 应收金额上限（分，含）；小于下限 → 422 |
+| `amount_min_fen` | int，0 ≤ N ≤ 9223372036854775807 | 不限 | 应收金额下限（分，含）。列是 BIGINT，超出上限 → 422 `invalid_amount_min_fen`（不会落到库里报 500） |
+| `amount_max_fen` | int，0 ≤ N ≤ 9223372036854775807 | 不限 | 应收金额上限（分，含）；小于下限 → 422 |
 | `q` | string ≤ 64 | 不限 | 合同号前缀（不区分大小写）**或**企业名称模糊（pg_trgm），`%`/`_` 按字面处理 |
 | `sort` | enum | `due_date` | 见 §2.3；不在白名单 → 422 |
 | `page` | int ≥ 1 | 1 | 页码；上限 100000（更深的翻页请收窄筛选，游标分页属后续工单） |
@@ -151,7 +151,7 @@ GET /api/crm/payment-plans
 
 ### 2.4 错误码
 
-所有 4xx 都是同一个信封，前端只认 `error.code`：
+所有 4xx 与兜底 5xx 都是同一个信封，前端只认 `error.code`：
 
 ```json
 {"error": {"code": "invalid_sort", "message": "sort 必须取自排序白名单",
@@ -169,8 +169,9 @@ GET /api/crm/payment-plans
 | 422 | `invalid_amount_range` | `amount_min_fen` 大于 `amount_max_fen` |
 | 422 | `invalid_sort` | 不在排序白名单 |
 | 422 | `invalid_page` / `invalid_page_size` | 分页越界 |
-| 422 | `invalid_overdue_days_min` / `invalid_amount_*_fen` | 负数或超上限 |
+| 422 | `invalid_overdue_days_min` / `invalid_amount_*_fen` | 负数或超上限（`overdue_days_min` ≤ 3650；金额 ≤ 9223372036854775807 = BIGINT 上限） |
 | 422 | `validation_error` | 框架层类型错误（如 `page=abc`、`company_id=123`），同样进信封 |
+| 500 | `internal_error` | 未预期异常（如数据库断连）；同样进信封，堆栈只进日志 |
 
 ---
 
@@ -326,7 +327,7 @@ counts  = SELECT status, count(*) FROM filtered GROUP BY status        （invoic
 | 1. `due_month=2026-02` 只返回 2026-02-01 至 2026-02-28 的期次（测试断言） | `tests/test_filters.py::test_acceptance_due_month_february_2026_bounds`、`::test_acceptance_due_month_leap_february_2028_includes_29th` | 命中集合恰为 a/b/m，日期序列 `02-01 / 02-10 / 02-28`；01-31、03-01 不在；闰年 2 月含 29 日 |
 | 2. `summary` 三个合计与逐条整数相加结果相等（测试断言） | `tests/test_summary.py::test_acceptance_summary_totals_equal_row_sums`、`::test_acceptance_summary_outstanding_equals_due_minus_received` | 逐页取回 14 行整数相加 == 汇总，且等于 14,430,000 / 3,100,000 / 11,330,000 |
 | 3. `overdue_days_min=30` 的边界用例通过（冻结时间测试） | `tests/test_filters.py::test_acceptance_overdue_days_min_boundary_30`、`::test_acceptance_overdue_days_min_boundary_31_excludes_30`、`tests/test_clock.py::test_overdue_filter_and_column_agree_after_clock_shift` | 30 天在、29 天不在、31 天筛掉 30 天；同一天口径下筛出行的 `overdue_days` 全 ≥ 30 |
-| 4. 每个筛选参数至少 1 条用例，pytest 通过 | `tests/test_filters.py`（每个参数一条，按参数名命名）、`tests/test_errors.py`、`tests/test_units.py`、`tests/test_timezone.py` | 12 个筛选参数逐一覆盖含边界/非法值；全量 148 条通过（含 §9.2 的 4 条性质测试与 §9.3 的 23 条时区/精度/边界/一致性测试） |
+| 4. 每个筛选参数至少 1 条用例，pytest 通过 | `tests/test_filters.py`（每个参数一条，按参数名命名）、`tests/test_errors.py`、`tests/test_units.py`、`tests/test_timezone.py` | 12 个筛选参数逐一覆盖含边界/非法值；全量 154 条通过（含 §9.2 的 4 条性质测试、§9.3 的 23 条时区/精度/边界/一致性测试，以及 `test_errors.py` 里 6 条金额 BIGINT 上限与 5xx 信封用例） |
 
 ### 9.1 筛选参数 → 用例 → 断言
 
@@ -341,8 +342,8 @@ counts  = SELECT status, count(*) FROM filtered GROUP BY status        （invoic
 | `due_month` | `test_acceptance_due_month_february_2026_bounds`、`test_acceptance_due_month_leap_february_2028_includes_29th`、`test_filter_due_month_intersects_with_due_range`、`test_filter_due_month_invalid_is_422` | 月末取整月、闰年 29 日、与区间取交集、非法格式 422 |
 | `overdue_days_min` | `test_acceptance_overdue_days_min_boundary_30`、`test_acceptance_overdue_days_min_boundary_31_excludes_30`、`test_filter_overdue_days_min_zero_includes_due_today`、`test_filter_overdue_days_min_one_excludes_due_today`、`test_filter_overdue_days_min_skips_settled_and_written_off`、`test_filter_overdue_days_min_negative_is_422` | 30/29/31 三档边界；0 含到期当天；已结清与减免/作废不算逾期；负数 422 |
 | `outstanding_only` | `test_filter_outstanding_only`、`test_filter_outstanding_only_false_is_ignored`、`test_outstanding_only_summary_matches_rows` | 12 行且 `outstanding_fen > 0`；false 不过滤；汇总同步 |
-| `amount_min_fen` | `test_filter_amount_min_fen`、`test_filter_amount_negative_is_422` | 金额下限含边界；负数 422 |
-| `amount_max_fen` | `test_filter_amount_max_fen`、`test_filter_amount_range_both_ends_inclusive`、`test_filter_amount_range_reversed_is_422` | 金额上限含边界；区间两端含；区间颠倒 422 |
+| `amount_min_fen` | `test_filter_amount_min_fen`、`test_filter_amount_negative_is_422`、`test_amount_beyond_bigint_is_422_not_500`、`test_amount_bigint_max_boundary_is_accepted`（后两条在 `test_errors.py`） | 金额下限含边界；负数 422；超 BIGINT 上限 422 而不是 500；上限值本身可用 |
+| `amount_max_fen` | `test_filter_amount_max_fen`、`test_filter_amount_range_both_ends_inclusive`、`test_filter_amount_range_reversed_is_422`、`test_amount_beyond_bigint_is_422_not_500` | 金额上限含边界；区间两端含；区间颠倒 422；超 BIGINT 上限 422 |
 | `q` | `test_filter_q_contract_no_prefix`、`test_filter_q_contract_no_prefix_is_case_insensitive`、`test_filter_q_company_name_fuzzy`、`test_filter_q_company_name_fuzzy_hits_all_contracts_of_company`、`test_filter_q_escapes_like_wildcards`、`test_filter_q_blank_is_no_filter`、`test_filter_q_combines_with_status`、`test_filter_q_too_long_is_422`、`test_filter_q_no_match` | 合同号前缀、大小写不敏感、企业名模糊、`%`/`_` 转义、空白等于不过滤、与状态组合、超长 422 |
 
 排序四个字段各有用例（`tests/test_sorting.py`）：`test_default_sort_is_due_date_ascending`、
@@ -384,7 +385,7 @@ python -m pytest tests/test_property.py -q
 | `test_overdue_days_min_filter_matches_python_truth_set` | 8 档 N：0/1/29/30/31/60/89/90 | 接口命中集合 == Python 真值集合；N≥1 时命中行 `overdue_days` 全 ≥ N |
 
 复跑命令与原始输出：`python scripts/run_tests.py` → `evidence/tests.txt`（末行
-`148 passed`）。逐条抽跑：
+`154 passed`）。逐条抽跑：
 
 ```bash
 python -m pytest tests/test_filters.py -k "due_month or overdue_days_min or q_"
@@ -408,7 +409,7 @@ python -m pytest tests/test_clock.py
 
 | 文件 | 字节 | sha256 |
 | --- | --- | --- |
-| `evidence/tests.txt` | 2580 | `367fed8068e00948fc057a44324d1179b621f3855b1a71ce0c8d5f6a37337e65` |
+| `evidence/tests.txt` | 2528 | `77330619f276ec9745888fac232fcbee56d0c766028cad1e1a1c0e95d008d246` |
 | `evidence/schema.txt` | 7812 | `85b329e4be72a411dc4f4ecff9b86b54045f58fece6d938a7581ba66e78b9d8c` |
 | `evidence/query-plans.txt` | 4975 | `4fa7b3401d95ef230fc70f3caf2b4c381029726dcdecdd01a1a16ea5e9a44eb3` |
 | `evidence/smoke.txt` | 18729 | `3a54e4f18cc97cde3aafce9bf1bbb91cb5dc8793748ca22d08336ca60653b94b` |

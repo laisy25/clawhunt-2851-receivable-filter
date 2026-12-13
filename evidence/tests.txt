@@ -1,31 +1,31 @@
 # S2-CRM-032 回款计划列表 · 测试证据
-# 生成时间(UTC): 2026-12-13T13:41:18+00:00
+# 生成时间(UTC): 2026-12-13T14:05:21+00:00
 # Python: 3.14.0 / Windows-11-10.0.26300-SP0
 # PostgreSQL server_version: 16 (datctype=C)
 # 测试库: 每次运行自动创建随机临时库，跑完即 DROP（不落主库）
 # 建表方式: alembic upgrade head（不用 create_all，迁移脚本本身就是被验收对象）
-# 命令: C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe -m pytest (cwd=C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2851)
+# 命令: C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe -m pytest (cwd=C:\Users\36315\Documents\deepseek-harness\tmp\rv2851\repo2)
 # ---- pytest 原始输出 ----
 ============================= test session starts =============================
 platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=4143708423
-rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2851
+Using --randomly-seed=4069456058
+rootdir: C:\Users\36315\Documents\deepseek-harness\tmp\rv2851\repo2
 configfile: pytest.ini
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 148 items
+collected 154 items
 
-tests\test_property.py ....                                              [  2%]
-tests\test_units.py ............                                         [ 10%]
-tests\test_schema.py ........                                            [ 16%]
-tests\test_filters.py .............................................      [ 46%]
-tests\test_clock.py ....                                                 [ 49%]
-tests\test_summary.py .............                                      [ 58%]
-tests\test_errors.py ..................                                  [ 70%]
-tests\test_timezone.py .......................                           [ 85%]
-tests\test_sorting.py ..........                                         [ 92%]
-tests\test_scope.py ...........                                          [100%]
+tests\test_units.py ............                                         [  7%]
+tests\test_summary.py .............                                      [ 16%]
+tests\test_errors.py ........................                            [ 31%]
+tests\test_property.py ....                                              [ 34%]
+tests\test_clock.py ....                                                 [ 37%]
+tests\test_sorting.py ..........                                         [ 43%]
+tests\test_filters.py .............................................      [ 72%]
+tests\test_schema.py ........                                            [ 77%]
+tests\test_scope.py ...........                                          [ 85%]
+tests\test_timezone.py .......................                           [100%]
 
 ============================== warnings summary ===============================
 ..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
@@ -33,4 +33,4 @@ tests\test_scope.py ...........                                          [100%]
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 148 passed, 1 warning in 37.89s =======================
+======================= 154 passed, 1 warning in 36.40s =======================

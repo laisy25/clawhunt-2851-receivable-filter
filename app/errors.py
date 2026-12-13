@@ -13,11 +13,15 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+
+#: 未预期异常走 logger，响应里只给稳定 code，不把堆栈/连接串暴露给调用方
+logger = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
@@ -80,6 +84,26 @@ def register_error_handlers(app: FastAPI) -> None:
                     "message": "请求参数校验失败",
                     "field": first.get("field"),
                     "details": {"errors": errors},
+                }
+            },
+        )
+
+    @app.exception_handler(Exception)
+    async def _handle_unexpected(_: Request, exc: Exception) -> JSONResponse:
+        """兜底：未预期异常也返回同一个信封。
+
+        前端只解析 ``error.code``，5xx 不该退化成纯文本 ``Internal Server Error``；
+        堆栈进日志，响应里不暴露数据库地址、SQL 或参数值。
+        """
+        logger.exception("未预期异常", exc_info=exc)
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": {
+                    "code": "internal_error",
+                    "message": "服务内部错误，请稍后重试",
+                    "field": None,
+                    "details": {},
                 }
             },
         )
