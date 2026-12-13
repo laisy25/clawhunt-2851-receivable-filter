@@ -271,6 +271,25 @@ def parse_list_params(
 # --------------------------------------------------------------------------- #
 # 查询构建
 # --------------------------------------------------------------------------- #
+def overdue_days_python(
+    *,
+    due_date: date,
+    amount_due_fen: int,
+    amount_received_fen: int,
+    status: str,
+    today: date,
+) -> int:
+    """``overdue_days`` 的 Python 参考实现，与 :func:`overdue_days_expression` 逐字对应。
+
+    写成纯函数是为了让"SQL 算出来的值"和"Python 按需求文字算出来的值"能在同一张表上
+    逐行比对（``tests/test_timezone.py::test_sql_overdue_days_matches_python_reference``）。
+    """
+    unsettled = amount_received_fen < amount_due_fen and status not in NOT_OVERDUE_STATUSES
+    if unsettled and due_date < today:
+        return (today - due_date).days
+    return 0
+
+
 def overdue_days_expression(today: date):
     """``未结清且已过到期日 → 今天减到期日，否则 0``。
 

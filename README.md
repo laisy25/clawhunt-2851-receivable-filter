@@ -40,7 +40,8 @@ Windows（PowerShell）等价写法：
 $env:DATABASE_URL = "postgresql+psycopg://postgres@127.0.0.1:55503/crm_payment_plans"
 python -m alembic upgrade head
 python scripts/seed_demo.py
-$env:CRM_PAYMENT_TODAY = "2026-04-30"
+$env:CRM_PAYMENT_TODAY = "2026-04-30"     # 可选：对账重放时钉住"今天"
+$env:CRM_PAYMENT_TZ = "Asia/Shanghai"     # 可选：业务时区，默认就是 Asia/Shanghai
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8011
 ```
 
@@ -90,7 +91,7 @@ GET /api/crm/payment-plans
 | `due_from` | date（YYYY-MM-DD） | 不限 | 到期日起，含当天 |
 | `due_to` | date | 不限 | 到期日止，含当天；早于 `due_from` → 422 |
 | `due_month` | `YYYY-MM` | 不限 | 等价于该月**首日至末日**；2 月按实际天数（闰年 29）。与 `due_from`/`due_to` 同时给时取交集 |
-| `overdue_days_min` | int ≥ 0 | 不限 | 「今天减到期日 ≥ N **且未结清**」；未结清 = 实收 < 应收且状态不是 `waived`/`cancelled` |
+| `overdue_days_min` | int ≥ 0 | 不限 | 「今天减到期日 ≥ N **且未结清**」；未结清 = 实收 < 应收且状态不是 `waived`/`cancelled`。到期当天 `overdue_days=0`，但 `N=0` 仍包含它（已到期未收），`N=1` 才排除 |
 | `outstanding_only` | bool | `false` | 为真时只返回应收大于实收的期次 |
 | `amount_min_fen` | int ≥ 0 | 不限 | 应收金额下限（分，含） |
 | `amount_max_fen` | int ≥ 0 | 不限 | 应收金额上限（分，含）；小于下限 → 422 |
@@ -230,8 +231,22 @@ counts  = SELECT status, count(*) FROM filtered GROUP BY status        （invoic
 逾期天数和 `overdue_days_min` 共用依赖 `app.clock.get_today` 给出的**同一个日期**，
 而不是 SQL 里各写一个 `current_date`：
 
-* 单测用 `app.dependency_overrides[get_today]` 冻在任意一天；
-* 运维重放历史对账单用 `CRM_PAYMENT_TODAY=2026-04-30`；
+* **时区**：`today` = 业务时区（`CRM_PAYMENT_TZ`，默认 `Asia/Shanghai`）的日历日。
+  不是 UTC 日，也不是数据库会话时区：同一个 UTC 时刻 `2026-04-30T16:30Z` 在
+  `Asia/Shanghai` 下是 05-01（逾期 62 天），在 `UTC` 下是 04-30（逾期 61 天）。
+  部署到别的时区客户时只改环境变量，代码不动。
+* **精度**：按**天**，不按秒。同一天 00:01 / 12:00 / 23:59 得到同一个逾期天数；
+  只有跨业务时区零点才 +1 天。
+* **边界**：`due_date = today` → `overdue_days = 0`（到期当天不算逾期）；
+  `overdue_days_min=0` 仍包含"今天到期且未收"的期次，`=1` 才排除。
+  已结清（实收 = 应收）与 `waived`/`cancelled` 状态永远不算逾期，即使已过期。
+* **SQL 与 Python 一致**：库里的 `CASE` 表达式与纯函数
+  `app.services.payment_plans.overdue_days_python` 逐行相等，
+  `overdue_days_min=N` 的命中集合与 Python 真值集合完全相同
+  （`tests/test_timezone.py`，8 档 N × 全表逐行比对）。
+* 单测用 `app.dependency_overrides[get_today]` 冻在任意一天；跨时区用例覆盖
+  `utc_now` 并把 `CRM_PAYMENT_TZ` 参数化；
+* 运维重放历史对账单用 `CRM_PAYMENT_TODAY=2026-04-30`（显式日期，不再做时区换算）；
 * 一次请求内列表、汇总、筛选不会跨零点点错一天。
 
 ---
@@ -243,7 +258,8 @@ counts  = SELECT status, count(*) FROM filtered GROUP BY status        （invoic
 | 数据库连接 | 环境变量 `DATABASE_URL` | 代码与配置文件不含任何连接串、口令 |
 | 单条 SQL 超时 | `CRM_PAYMENT_STATEMENT_TIMEOUT_MS`（默认 5000） | 以 `statement_timeout` 下发，慢查询快速失败而不是拖死连接池 |
 | 分页默认值/上限 | `CRM_PAYMENT_PAGE_SIZE_DEFAULT` / `_MAX`（20 / 100） | 与前端分页器一致 |
-| 冻结"今天" | `CRM_PAYMENT_TODAY`（默认空 = 系统当天） | 仅对账重放用 |
+| 冻结"今天" | `CRM_PAYMENT_TODAY`（默认空 = 按业务时区取当天） | 仅对账重放用；显式日期直接生效，不做时区换算 |
+| 业务时区 | `CRM_PAYMENT_TZ`（默认 `Asia/Shanghai`） | 决定"今天"是哪一天；影响 `overdue_days` 与 `overdue_days_min` 的切日 |
 | 调用方身份与数据范围 | 请求头 `X-User-Id` / `X-Org-Id` / `X-Site-Id`（S2-IAM 接口桩） | 生产由网关注入，见 §8 |
 | 企业/合同/计划/期次 | 库中四张表，由 S2-CRM 其他工单写入 | 本单只读，不写任何表 |
 | 测试数据 | 全部虚构（企业名、合同号、金额均为编造） | 不含任何真实企业或个人信息 |
@@ -310,7 +326,7 @@ counts  = SELECT status, count(*) FROM filtered GROUP BY status        （invoic
 | 1. `due_month=2026-02` 只返回 2026-02-01 至 2026-02-28 的期次（测试断言） | `tests/test_filters.py::test_acceptance_due_month_february_2026_bounds`、`::test_acceptance_due_month_leap_february_2028_includes_29th` | 命中集合恰为 a/b/m，日期序列 `02-01 / 02-10 / 02-28`；01-31、03-01 不在；闰年 2 月含 29 日 |
 | 2. `summary` 三个合计与逐条整数相加结果相等（测试断言） | `tests/test_summary.py::test_acceptance_summary_totals_equal_row_sums`、`::test_acceptance_summary_outstanding_equals_due_minus_received` | 逐页取回 14 行整数相加 == 汇总，且等于 14,430,000 / 3,100,000 / 11,330,000 |
 | 3. `overdue_days_min=30` 的边界用例通过（冻结时间测试） | `tests/test_filters.py::test_acceptance_overdue_days_min_boundary_30`、`::test_acceptance_overdue_days_min_boundary_31_excludes_30`、`tests/test_clock.py::test_overdue_filter_and_column_agree_after_clock_shift` | 30 天在、29 天不在、31 天筛掉 30 天；同一天口径下筛出行的 `overdue_days` 全 ≥ 30 |
-| 4. 每个筛选参数至少 1 条用例，pytest 通过 | `tests/test_filters.py`（每个参数一条，按参数名命名）、`tests/test_errors.py`、`tests/test_units.py` | 12 个筛选参数逐一覆盖含边界/非法值；全量 125 条通过（含 §9.2 的 4 条性质测试） |
+| 4. 每个筛选参数至少 1 条用例，pytest 通过 | `tests/test_filters.py`（每个参数一条，按参数名命名）、`tests/test_errors.py`、`tests/test_units.py`、`tests/test_timezone.py` | 12 个筛选参数逐一覆盖含边界/非法值；全量 148 条通过（含 §9.2 的 4 条性质测试与 §9.3 的 23 条时区/精度/边界/一致性测试） |
 
 ### 9.1 筛选参数 → 用例 → 断言
 
@@ -353,8 +369,22 @@ counts  = SELECT status, count(*) FROM filtered GROUP BY status        （invoic
 python -m pytest tests/test_property.py -q
 ```
 
+### 9.3 时区 / 精度 / 边界 / SQL 与 Python 一致（`tests/test_timezone.py`）
+
+"逾期天数"最容易出错的四件事，各用参数化用例钉住：
+
+| 用例 | 参数 | 断言 |
+| --- | --- | --- |
+| `test_business_today_uses_configured_timezone` | 6 组（时区 × UTC 时刻，含 `15:59Z`/`16:00Z` 跨零点两侧） | `Asia/Shanghai`、`UTC`、`Asia/Tokyo`、`America/Los_Angeles` 各自折算成正确日历日 |
+| `test_api_overdue_days_follow_business_timezone` | 2 组：同一 UTC 时刻 `2026-04-30T16:30Z` × `Asia/Shanghai` / `UTC` | 接口 `applied_filters.today` 分别为 05-01 / 04-30，同一期次逾期 62 / 61 天 |
+| `test_overdue_days_precision_is_whole_days` | 3 组：当天 00:01 / 12:00 / 23:59 | 逾期天数完全相同（按天，不按秒） |
+| `test_due_today_is_not_overdue` | 到期日 = 今天 | `overdue_days == 0` 且该行仍在列表（未结清） |
+| `test_due_today_boundary_for_overdue_days_min` | `overdue_days_min=0/1` × 到期当天 | 0 包含、1 排除（边界写成参数而不是散落在断言里） |
+| `test_sql_overdue_days_matches_python_reference` | 全表 20 行（含 6 行应被排除的数据） | 库内 `CASE` 表达式结果 == `overdue_days_python(...)` 逐行相等，失配时打印差异表 |
+| `test_overdue_days_min_filter_matches_python_truth_set` | 8 档 N：0/1/29/30/31/60/89/90 | 接口命中集合 == Python 真值集合；N≥1 时命中行 `overdue_days` 全 ≥ N |
+
 复跑命令与原始输出：`python scripts/run_tests.py` → `evidence/tests.txt`（末行
-`125 passed`）。逐条抽跑：
+`148 passed`）。逐条抽跑：
 
 ```bash
 python -m pytest tests/test_filters.py -k "due_month or overdue_days_min or q_"
@@ -378,10 +408,10 @@ python -m pytest tests/test_clock.py
 
 | 文件 | 字节 | sha256 |
 | --- | --- | --- |
-| `evidence/tests.txt` | 2499 | `cfb4456e272b7ba6290c0f53d88650cefc072bbee57106eee0794e883a22f2b4` |
+| `evidence/tests.txt` | 2580 | `367fed8068e00948fc057a44324d1179b621f3855b1a71ce0c8d5f6a37337e65` |
 | `evidence/schema.txt` | 7812 | `85b329e4be72a411dc4f4ecff9b86b54045f58fece6d938a7581ba66e78b9d8c` |
 | `evidence/query-plans.txt` | 4975 | `4fa7b3401d95ef230fc70f3caf2b4c381029726dcdecdd01a1a16ea5e9a44eb3` |
-| `evidence/smoke.txt` | 18729 | `b890eb11d0c207ebbbff9cd59f16b4751a0e439c74b678f0e727afd334be25bf` |
+| `evidence/smoke.txt` | 18729 | `3a54e4f18cc97cde3aafce9bf1bbb91cb5dc8793748ca22d08336ca60653b94b` |
 | `evidence/alembic.txt` | 1836 | `124955ecb41b150a81cafcf0167218cc56dd34cbb52160330779d44e566f0d43` |
 
 生成环境固定记录在每份证据的头部（Python 版本、PostgreSQL `server_version`、

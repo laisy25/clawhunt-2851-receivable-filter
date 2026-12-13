@@ -7,9 +7,9 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 
-from app.clock import get_today
+from app.clock import business_today, get_today
 from support import fetch
 
 
@@ -55,6 +55,8 @@ def test_overdue_filter_and_column_agree_after_clock_shift(world, client, header
         app.dependency_overrides.pop(get_today, None)
 
 
-def test_default_clock_is_today_when_env_absent(monkeypatch):
+def test_default_clock_is_business_today_when_env_absent(monkeypatch):
+    """没有 CRM_PAYMENT_TODAY 时，按业务时区（默认 Asia/Shanghai）取日历日。"""
     monkeypatch.delenv("CRM_PAYMENT_TODAY", raising=False)
-    assert get_today() == date.today()
+    monkeypatch.setenv("CRM_PAYMENT_TZ", "Asia/Shanghai")
+    assert get_today() == business_today(datetime.now(timezone.utc), "Asia/Shanghai")
