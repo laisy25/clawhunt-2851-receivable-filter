@@ -104,25 +104,28 @@ GET /api/crm/payment-plans
 
 ### 2.2 响应
 
+示例即 §1 演示数据（`scripts/seed_demo.py`）在 `due_month=2026-02&sort=-overdue_days` 下的真实响应
+（`items` 只列首行；原样执行 §1 的 `curl` 即可复现）：
+
 ```json
 {
   "items": [
     {
-      "id": "…", "contract_id": "…", "contract_no": "HT-2025-0124",
+      "id": "…", "contract_id": "…", "contract_no": "HT-2026-0001",
       "company_id": "…", "company_name": "杭州云启数据科技有限公司",
-      "installment_no": 4, "due_date": "2026-02-10",
-      "amount_due_fen": 250000, "amount_received_fen": 0, "outstanding_fen": 250000,
-      "overdue_days": 79, "status": "pending",
+      "installment_no": 2, "due_date": "2026-02-28",
+      "amount_due_fen": 1800000, "amount_received_fen": 0, "outstanding_fen": 1800000,
+      "overdue_days": 61, "status": "pending",
       "invoice_status": "not_invoiced", "invoice_no": null
     }
   ],
-  "total": 3, "page": 1, "page_size": 20,
+  "total": 2, "page": 1, "page_size": 20,
   "summary": {
-    "amount_due_total_fen": 3250000,
+    "amount_due_total_fen": 3000000,
     "amount_received_total_fen": 1200000,
-    "outstanding_total_fen": 2050000,
-    "by_status": {"pending": 2, "received": 1},
-    "by_invoice_status": {"invoiced": 1, "not_invoiced": 2}
+    "outstanding_total_fen": 1800000,
+    "by_status": {"pending": 1, "received": 1},
+    "by_invoice_status": {"invoiced": 1, "not_invoiced": 1}
   },
   "applied_filters": {"status": [], "due_month": "2026-02", "sort": "-overdue_days", "today": "2026-04-30", "…": "…"}
 }
